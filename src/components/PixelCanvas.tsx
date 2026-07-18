@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Pixel } from "../types/Pixel";
 
 type PixelCanvasProps = {
@@ -8,7 +8,7 @@ type PixelCanvasProps = {
   currentRow: number;
 };
 
-const CANVAS_SIZE = 800;
+const INITIAL_PIXEL_SIZE = 20;
 
 export function PixelCanvas({
   pixels,
@@ -17,6 +17,10 @@ export function PixelCanvas({
   currentRow,
 }: PixelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [pixelSize, setPixelSize] = useState(
+    INITIAL_PIXEL_SIZE
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,13 +32,6 @@ export function PixelCanvas({
     if (!context) return;
 
     const ctx = context;
-
-    const pixelSize = Math.floor(
-      Math.min(
-        CANVAS_SIZE / width,
-        CANVAS_SIZE / height
-      )
-    );
 
     canvas.width = width * pixelSize;
     canvas.height = height * pixelSize;
@@ -70,7 +67,7 @@ export function PixelCanvas({
       );
     }
 
-    // Desenha todos os pixels
+    // desenha todos os pixels
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const pixel = pixels[y]?.[x];
@@ -81,8 +78,8 @@ export function PixelCanvas({
       }
     }
 
-    // Escurece o restante do gráfico
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    // camada escura no restante
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
 
     ctx.fillRect(
       0,
@@ -91,31 +88,63 @@ export function PixelCanvas({
       canvas.height
     );
 
-    // Redesenha a carreira atual sem escurecer
-    if (currentRow >= 0) {
-      for (let x = 0; x < width; x++) {
-        const pixel = pixels[currentRow]?.[x];
+    // redesenha carreira atual
+    for (let x = 0; x < width; x++) {
+      const pixel = pixels[currentRow]?.[x];
 
-        if (!pixel) continue;
+      if (!pixel) continue;
 
-        drawPixel(
-          pixel,
-          x,
-          currentRow
-        );
-      }
+      drawPixel(
+        pixel,
+        x,
+        currentRow
+      );
     }
+
   }, [
     pixels,
     width,
     height,
     currentRow,
+    pixelSize,
   ]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="rounded border bg-white shadow"
-    />
+    <div>
+      <div className="mb-4 flex gap-3">
+        <button
+          className="rounded bg-white px-4 py-2 shadow"
+          onClick={() =>
+            setPixelSize((size) =>
+              Math.max(5, size - 5)
+            )
+          }
+        >
+          ➖
+        </button>
+
+        <button
+          className="rounded bg-white px-4 py-2 shadow"
+          onClick={() =>
+            setPixelSize((size) =>
+              Math.min(80, size + 5)
+            )
+          }
+        >
+          ➕
+        </button>
+
+        <span className="flex items-center">
+          {pixelSize}px
+        </span>
+      </div>
+
+      <div className="overflow-auto max-w-full">
+        <canvas
+          ref={canvasRef}
+          className="rounded border bg-white shadow"
+        />
+      </div>
+    </div>
   );
 }
