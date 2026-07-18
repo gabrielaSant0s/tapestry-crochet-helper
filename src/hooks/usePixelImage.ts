@@ -1,16 +1,11 @@
 import { useEffect, useState } from "react";
 import type { Pixel } from "../types/Pixel";
 
-function rgbToHex(r: number, g: number, b: number) {
-  return (
-    "#" +
-    [r, g, b]
-      .map((value) => value.toString(16).padStart(2, "0"))
-      .join("")
-  );
-}
-
-export function usePixelImage(imageUrl: string) {
+export function usePixelImage(
+  imageUrl: string,
+  targetWidth: number,
+  targetHeight: number
+) {
   const [pixels, setPixels] = useState<Pixel[][]>([]);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
@@ -24,37 +19,48 @@ export function usePixelImage(imageUrl: string) {
 
       if (!ctx) return;
 
-      canvas.width = image.width;
-      canvas.height = image.height;
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
 
-      ctx.drawImage(image, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+
+      ctx.drawImage(
+        image,
+        0,
+        0,
+        targetWidth,
+        targetHeight
+      );
 
       const imageData = ctx.getImageData(
         0,
         0,
-        image.width,
-        image.height
+        targetWidth,
+        targetHeight
       );
 
       const matrix: Pixel[][] = [];
 
-      for (let y = 0; y < image.height; y++) {
+      for (let y = 0; y < targetHeight; y++) {
         const row: Pixel[] = [];
 
-        for (let x = 0; x < image.width; x++) {
-          const index = (y * image.width + x) * 4;
-
-          const r = imageData.data[index];
-          const g = imageData.data[index + 1];
-          const b = imageData.data[index + 2];
-          const a = imageData.data[index + 3];
+        for (let x = 0; x < targetWidth; x++) {
+          const index =
+            (y * targetWidth + x) * 4;
 
           row.push({
-            r,
-            g,
-            b,
-            a,
-            hex: rgbToHex(r, g, b),
+            r: imageData.data[index],
+            g: imageData.data[index + 1],
+            b: imageData.data[index + 2],
+            a: imageData.data[index + 3],
+            hex: `#${(
+              (1 << 24) +
+              (imageData.data[index] << 16) +
+              (imageData.data[index + 1] << 8) +
+              imageData.data[index + 2]
+            )
+              .toString(16)
+              .slice(1)}`,
           });
         }
 
@@ -62,12 +68,16 @@ export function usePixelImage(imageUrl: string) {
       }
 
       setPixels(matrix);
-      setWidth(image.width);
-      setHeight(image.height);
+      setWidth(targetWidth);
+      setHeight(targetHeight);
     };
 
     image.src = imageUrl;
-  }, [imageUrl]);
+  }, [
+    imageUrl,
+    targetWidth,
+    targetHeight,
+  ]);
 
   return {
     pixels,
