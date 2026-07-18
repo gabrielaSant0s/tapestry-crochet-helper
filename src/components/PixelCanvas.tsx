@@ -5,37 +5,39 @@ type PixelCanvasProps = {
   pixels: Pixel[][];
   width: number;
   height: number;
+  currentRow: number;
 };
 
-const MAX_SIZE = 800;
+const CANVAS_SIZE = 800;
 
 export function PixelCanvas({
   pixels,
   width,
   height,
+  currentRow,
 }: PixelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
 
-    if (canvas === null) {
-      return;
-    }
+    if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const context = canvas.getContext("2d");
 
-    if (ctx === null) {
-      return;
-    }
+    if (!context) return;
 
-    const pixelSize = Math.min(
-      MAX_SIZE / width,
-      MAX_SIZE / height
+    const ctx = context;
+
+    const pixelSize = Math.floor(
+      Math.min(
+        CANVAS_SIZE / width,
+        CANVAS_SIZE / height
+      )
     );
 
-    canvas.width = Math.floor(width * pixelSize);
-    canvas.height = Math.floor(height * pixelSize);
+    canvas.width = width * pixelSize;
+    canvas.height = height * pixelSize;
 
     ctx.clearRect(
       0,
@@ -44,32 +46,76 @@ export function PixelCanvas({
       canvas.height
     );
 
+    function drawPixel(
+      pixel: Pixel,
+      x: number,
+      y: number
+    ) {
+      ctx.fillStyle = `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`;
+
+      ctx.fillRect(
+        x * pixelSize,
+        y * pixelSize,
+        pixelSize,
+        pixelSize
+      );
+
+      ctx.strokeStyle = "#ddd";
+
+      ctx.strokeRect(
+        x * pixelSize,
+        y * pixelSize,
+        pixelSize,
+        pixelSize
+      );
+    }
+
+    // Desenha todos os pixels
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const pixel = pixels[y]?.[x];
 
-        if (!pixel) {
-          continue;
-        }
+        if (!pixel) continue;
 
-        ctx.fillStyle = `rgba(${pixel.r}, ${pixel.g}, ${pixel.b}, ${
-          pixel.a / 255
-        })`;
+        drawPixel(pixel, x, y);
+      }
+    }
 
-        ctx.fillRect(
-          x * pixelSize,
-          y * pixelSize,
-          pixelSize,
-          pixelSize
+    // Escurece o restante do gráfico
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+
+    ctx.fillRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    // Redesenha a carreira atual sem escurecer
+    if (currentRow >= 0) {
+      for (let x = 0; x < width; x++) {
+        const pixel = pixels[currentRow]?.[x];
+
+        if (!pixel) continue;
+
+        drawPixel(
+          pixel,
+          x,
+          currentRow
         );
       }
     }
-  }, [pixels, width, height]);
+  }, [
+    pixels,
+    width,
+    height,
+    currentRow,
+  ]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="rounded border border-gray-300 shadow"
+      className="rounded border bg-white shadow"
     />
   );
 }
