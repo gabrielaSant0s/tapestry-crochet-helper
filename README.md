@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# 🧶 Tapestry Crochet Helper
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web para transformar imagens em gráficos de **pixel art para crochê tapestry**, facilitando o acompanhamento das carreiras durante a execução da peça.
 
-Currently, two official plugins are available:
+O objetivo do projeto é ajudar artesãos a converterem desenhos em uma grade de pontos, onde cada quadrado representa um ponto de crochê, permitindo acompanhar a evolução da peça carreira por carreira.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Funcionalidades atuais
 
-## React Compiler
+- 📷 Upload de imagens
+- 🧩 Conversão da imagem para uma matriz de pixels
+- 🟦 Visualização em formato de grade (pixel art)
+- 🧶 Destaque visual da carreira atual
+- ⬆️ Controle de avanço e retorno de carreiras
+- 🎨 Preservação das cores originais do desenho
+- 💻 Processamento totalmente no navegador (sem backend)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🚀 Próximas funcionalidades
 
-## Expanding the ESLint configuration
+Planejadas para próximas versões:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- [ ] Redimensionamento inteligente da imagem para quantidade de pontos desejada
+- [ ] Conversão automática para paleta limitada de cores de fios
+- [ ] Contador de pontos dentro da carreira
+- [ ] Zoom e movimentação em gráficos grandes
+- [ ] Exportação do gráfico
+- [ ] Salvamento de projetos localmente
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🛠️ Tecnologias utilizadas
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- HTML Canvas API
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+url: https://gabrielasant0s.github.io/tapestry-crochet-helper/
 
-```
+<img width="909" height="802" alt="image" src="https://github.com/user-attachments/assets/7a68b17f-5562-47f3-8773-2aa85eb6915a" />
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+<img width="972" height="810" alt="image" src="https://github.com/user-attachments/assets/d17bef6d-cc00-4cd0-99e4-9972ec43aee1" />
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
